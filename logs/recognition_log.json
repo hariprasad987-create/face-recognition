@@ -1,0 +1,35 @@
+{
+  "2026-12-05": [
+    {
+      "name": "hari prasad",
+      "confidence": 49.2,
+      "time": "2026-12-05 19:10:04",
+      "status": "left",
+      "left_at": "2026-12-05 19:10:07",
+      "note": "Recognized hari prasad (49%)",
+      "snapshot": null
+    }
+  ],
+  "2026-12-07": [],
+  "2026-12-08": [],
+  "2026-12-09": [
+    {
+      "name": "Unknown",
+      "confidence": 0.0,
+      "time": "2026-12-09 10:47:45",
+      "status": "left",
+      "left_at": "2026-12-09 10:48:00",
+      "note": "Unknown face #1 detected",
+      "snapshot": "unknown_snapshots/unknown_20261209_104745_212084.jpg"
+    },
+    {
+      "name": "hari prasad",
+      "confidence": 56.3,
+      "time": "2026-12-09 10:48:01",
+      "status": "left",
+      "left_at": "2026-12-09 11:19:41",
+      "note": "Recognized hari prasad (56%)",
+      "snapshot": null
+    }
+  ]
+}

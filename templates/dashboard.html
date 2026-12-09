@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Face Recognition &amp; Notes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f5f7;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.4rem;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+    .feed-box {
+      background: #111827;
+      border-radius: 6px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feed-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .controls {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .camera-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .camera-bar label {
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #374151;
+    }
+    .camera-bar input[type="text"] {
+      flex: 1;
+      min-width: 140px;
+      width: auto;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #111827;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { background: #f9fafb; }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+    button.primary:hover { background: #15803d; }
+    button.danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    button.danger:hover { background: #b91c1c; }
+    .status-pill {
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .status-pill.active {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      min-height: 1.2em;
+    }
+    .feedback.ok { color: #166534; }
+    .feedback.err { color: #b91c1c; }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-item {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.88rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .log-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      flex-shrink: 0;
+      background: #111827;
+    }
+    .log-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .log-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .log-name {
+      font-weight: bold;
+      color: #111827;
+    }
+    .presence-badge {
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .presence-badge.active {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .presence-badge.left {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .presence-badge.note {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .log-meta {
+      color: #6b7280;
+      font-size: 0.78rem;
+    }
+    .log-times {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #374151;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .left-time {
+      color: #991b1b;
+      font-weight: bold;
+    }
+    .still-here {
+      color: #166534;
+      font-weight: bold;
+    }
+    .promote-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .promote-row input[type="text"] {
+      flex: 1;
+      min-width: 120px;
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+    }
+    .promote-row button {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+    .promote-msg {
+      margin-top: 4px;
+      font-size: 0.78rem;
+    }
+    .empty {
+      color: #6b7280;
+      font-size: 0.88rem;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <h1>Face Recognition &amp; Notes</h1>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>Live Camera Feed</h2>
+      <div class="feed-box">
+        <img id="videoFeed" src="/video-feed" alt="Live Camera Feed" />
+      </div>
+      <div class="controls">
+        <button id="startBtn" class="primary" type="button">Start Recognition</button>
+        <button id="stopBtn" class="danger" type="button">Stop Recognition</button>
+        <span id="statusBadge" class="status-pill">Stopped</span>
+      </div>
+      <div class="camera-bar">
+        <label for="cameraSourceInput">Camera Source</label>
+        <input
+          id="cameraSourceInput"
+          type="text"
+          placeholder="0, 1, 2 or rtsp:// / http:// URL"
+          value="0"
+        />
+        <button id="applyCameraBtn" type="button">Apply Camera</button>
+      </div>
+      <div id="cameraFeedback" class="feedback"></div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Add Known Face</h2>
+        <form id="personForm" class="form-stack" enctype="multipart/form-data">
+          <input id="newPersonNameInput" name="name" type="text" placeholder="Person name" required />
+          <input id="personPhotosInput" name="photos" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple required />
+          <button id="uploadPersonBtn" type="submit" class="primary">Upload &amp; Encode</button>
+        </form>
+        <div id="personFeedback" class="feedback"></div>
+      </div>
+
+      <div class="card">
+        <h2>Add Custom Note</h2>
+        <form id="noteForm" class="form-stack" style="margin-bottom: 16px;">
+          <input id="personNameInput" type="text" placeholder="Person name (optional)" />
+          <input id="noteTextInput" type="text" placeholder="Write a note..." required />
+          <button type="submit" class="primary">Save Note</button>
+        </form>
+
+        <div class="log-header">
+          <h2 style="margin: 0;">Today's Recognition Log (<span id="logDate">-</span>)</h2>
+          <button id="clearLogsBtn" type="button">Clear Today</button>
+        </div>
+        <ul id="logList" class="log-list">
+          <li class="empty">No notes yet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const videoFeed = document.getElementById("videoFeed");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const cameraSourceInput = document.getElementById("cameraSourceInput");
+    const applyCameraBtn = document.getElementById("applyCameraBtn");
+    const cameraFeedback = document.getElementById("cameraFeedback");
+
+    const personForm = document.getElementById("personForm");
+    const newPersonNameInput = document.getElementById("newPersonNameInput");
+    const personPhotosInput = document.getElementById("personPhotosInput");
+    const uploadPersonBtn = document.getElementById("uploadPersonBtn");
+    const personFeedback = document.getElementById("personFeedback");
+
+    const noteForm = document.getElementById("noteForm");
+    const personNameInput = document.getElementById("personNameInput");
+    const noteTextInput = document.getElementById("noteTextInput");
+    const clearLogsBtn = document.getElementById("clearLogsBtn");
+    const logDateEl = document.getElementById("logDate");
+    const logListEl = document.getElementById("logList");
+
+    const promoteDrafts = {};
+
+    function setActiveUI(active) {
+      statusBadge.textContent = active ? "Active" : "Stopped";
+      statusBadge.classList.toggle("active", Boolean(active));
+    }
+
+    function setFeedback(el, message, isError = false) {
+      el.textContent = message || "";
+      el.classList.toggle("ok", Boolean(message) && !isError);
+      el.classList.toggle("err", Boolean(message) && isError);
+    }
+
+    function reloadVideoFeed() {
+      videoFeed.src = `/video-feed?t=${Date.now()}`;
+    }
+
+    function parseCameraSource(rawValue) {
+      const trimmed = (rawValue || "").trim();
+      if (/^-?\d+$/.test(trimmed)) {
+        return Number(trimmed);
+      }
+      return trimmed;
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch("/api/settings");
+        const data = await res.json();
+        if (data.settings && data.settings.camera_source !== undefined) {
+          cameraSourceInput.value = String(data.settings.camera_source);
+        }
+      } catch (err) {
+        console.error("Failed to load settings:", err);
+      }
+    }
+
+    applyCameraBtn.addEventListener("click", async () => {
+      const parsedSource = parseCameraSource(cameraSourceInput.value);
+      if (parsedSource === "") {
+        setFeedback(cameraFeedback, "Enter a camera index (like 0 or 1) or stream URL.", true);
+        return;
+      }
+
+      applyCameraBtn.disabled = true;
+      setFeedback(cameraFeedback, "Applying camera source and reloading feed...", false);
+
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ camera_source: parsedSource }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          setFeedback(cameraFeedback, data.error || "Failed to update camera source.", true);
+          return;
+        }
+
+        const applied = data.settings?.camera_source ?? parsedSource;
+        cameraSourceInput.value = String(applied);
+        reloadVideoFeed();
+        setFeedback(cameraFeedback, `Switched camera source to ${applied}.`, false);
+      } catch (err) {
+        console.error("Camera update failed:", err);
+        setFeedback(cameraFeedback, "Network or server error while updating camera.", true);
+      } finally {
+        applyCameraBtn.disabled = false;
+      }
+    });
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/recognition/status");
+        const data = await res.json();
+        setActiveUI(Boolean(data.active));
+      } catch (err) {
+        console.error("Status check failed:", err);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function sanitizeSnapshotUrl(snapshot) {
+      if (!snapshot || typeof snapshot !== "string") return "";
+      const cleaned = snapshot.replace(/^\/+/, "");
+      return `/snapshots/${encodeURI(cleaned)}`;
+    }
+
+    function normalizeStatus(status) {
+      const s = (status || "active").toLowerCase();
+      if (s === "left") return { cls: "left", label: "LEFT" };
+      if (s === "note") return { cls: "note", label: "NOTE" };
+      return { cls: "active", label: "ACTIVE" };
+    }
+
+    logListEl.addEventListener("input", (e) => {
+      const input = e.target.closest(".promote-name-input");
+      if (!input) return;
+      const card = input.closest(".log-item");
+      const btn = card ? card.querySelector(".promote-btn") : null;
+      const snapshot = btn ? btn.getAttribute("data-snapshot") : "";
+      if (snapshot) {
+        promoteDrafts[snapshot] = input.value;
+      }
+    });
+
+    async function refreshLogs() {
+      if (
+        document.activeElement &&
+        logListEl.contains(document.activeElement) &&
+        document.activeElement.classList.contains("promote-name-input")
+      ) {
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/logs");
+        const data = await res.json();
+        logDateEl.textContent = data.date || "";
+        const logs = Array.isArray(data.logs) ? data.logs.slice().reverse() : [];
+
+        if (!logs.length) {
+          logListEl.innerHTML = '<li class="empty">No recognition notes for today yet.</li>';
+          return;
+        }
+
+        logListEl.innerHTML = logs.map((entry) => {
+          const conf = entry.name !== "Unknown" && typeof entry.confidence === "number"
+            ? `${entry.confidence}%`
+            : "";
+          const badge = normalizeStatus(entry.status);
+          const arrivedAt = entry.time || "-";
+          const leftAt = entry.left_at;
+          const snapshotSrc = sanitizeSnapshotUrl(entry.snapshot);
+          const draftName = entry.snapshot ? (promoteDrafts[entry.snapshot] || "") : "";
+
+          const thumbHtml = snapshotSrc
+            ? `<img class="log-thumb" src="${escapeHtml(snapshotSrc)}" alt="${escapeHtml(entry.name || "Unknown")} snapshot" />`
+            : "";
+
+          const promoteHtml = snapshotSrc
+            ? `
+              <div class="promote-row">
+                <input
+                  type="text"
+                  class="promote-name-input"
+                  placeholder="Known person name..."
+                  aria-label="Known person name"
+                  value="${escapeHtml(draftName)}"
+                />
+                <button
+                  type="button"
+                  class="primary promote-btn"
+                  data-snapshot="${escapeHtml(entry.snapshot)}"
+                >Save as Known</button>
+              </div>
+              <div class="promote-msg"></div>
+            `
+            : "";
+
+          let departureHtml = "";
+          if (leftAt) {
+            departureHtml = `<span class="left-time">Left: ${escapeHtml(leftAt)}</span>`;
+          } else if (badge.cls === "active") {
+            departureHtml = `<span class="still-here">Left: Still in feed</span>`;
+          }
+
+          return `
+            <li class="log-item">
+              ${thumbHtml}
+              <div class="log-body">
+                <div class="log-top">
+                  <div class="log-title-group">
+                    <span class="log-name">${escapeHtml(entry.name || "Note")}</span>
+                    <span class="presence-badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                  </div>
+                  <span class="log-meta">${escapeHtml(conf)}</span>
+                </div>
+                <div>${escapeHtml(entry.note || "")}</div>
+                <div class="log-times">
+                  <span>Logged: ${escapeHtml(arrivedAt)}</span>
+                  ${departureHtml}
+                </div>
+                ${promoteHtml}
+              </div>
+            </li>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("Failed to load logs:", err);
+      }
+    }
+
+    logListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".promote-btn");
+      if (!btn) return;
+
+      const card = btn.closest(".log-item");
+      const input = card ? card.querySelector(".promote-name-input") : null;
+      const msgEl = card ? card.querySelector(".promote-msg") : null;
+      const name = (input ? input.value : "").trim();
+      const snapshot = btn.getAttribute("data-snapshot") || "";
+
+      if (!name) {
+        if (msgEl) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = "Enter a person name first.";
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      if (msgEl) {
+        msgEl.style.color = "#374151";
+        msgEl.textContent = "Saving image and rebuilding encodings...";
+      }
+
+      try {
+        const res = await fetch("/api/snapshot/promote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, snapshot }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (msgEl) {
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = data.error || "Failed to save snapshot.";
+          }
+          return;
+        }
+        delete promoteDrafts[snapshot];
+        if (msgEl) {
+          msgEl.style.color = "#166534";
+          msgEl.textContent = data.message || `Saved under ${name}.`;
+        }
+        if (input) input.value = "";
+        await refreshLogs();
+      } catch (err) {
+        console.error("Promote snapshot failed:", err);
+        if (msgEl) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = "Network or server error.";
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    startBtn.addEventListener("click", async () => {
+      await fetch("/api/recognition/start", { method: "POST" });
+      await refreshStatus();
+    });
+
+    stopBtn.addEventListener("click", async () => {
+      await fetch("/api/recognition/stop", { method: "POST" });
+      await refreshStatus();
+      await refreshLogs();
+    });
+
+    personForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = newPersonNameInput.value.trim();
+      const files = personPhotosInput.files;
+
+      if (!name) {
+        setFeedback(personFeedback, "Please enter a person name.", true);
+        return;
+      }
+      if (!files || files.length === 0) {
+        setFeedback(personFeedback, "Please select at least one JPG or PNG photo.", true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("name", name);
+      for (const file of files) {
+        formData.append("photos", file);
+      }
+
+      uploadPersonBtn.disabled = true;
+      setFeedback(personFeedback, "Uploading and encoding faces...", false);
+
+      try {
+        const res = await fetch("/api/person/add", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          setFeedback(personFeedback, data.error || "Failed to add person.", true);
+          return;
+        }
+
+        let msg = data.message || `Added ${name}.`;
+        if (Array.isArray(data.rejected) && data.rejected.length > 0) {
+          msg += ` Rejected: ${data.rejected.join(", ")}`;
+        }
+        setFeedback(personFeedback, msg, false);
+        newPersonNameInput.value = "";
+        personPhotosInput.value = "";
+      } catch (err) {
+        console.error("Upload failed:", err);
+        setFeedback(personFeedback, "Network or server error while uploading.", true);
+      } finally {
+        uploadPersonBtn.disabled = false;
+      }
+    });
+
+    noteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = personNameInput.value.trim();
+      const note = noteTextInput.value.trim();
+      if (!note && !name) return;
+
+      const res = await fetch("/api/logs/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, note }),
+      });
+
+      if (res.ok) {
+        noteTextInput.value = "";
+        await refreshLogs();
+      }
+    });
+
+    clearLogsBtn.addEventListener("click", async () => {
+      await fetch("/api/logs/clear", { method: "POST" });
+      await refreshLogs();
+    });
+
+    loadSettings();
+    refreshStatus();
+    refreshLogs();
+    setInterval(refreshStatus, 2000);
+    setInterval(refreshLogs, 2000);
+  </script>
+</body>
+</html>
